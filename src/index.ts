@@ -216,13 +216,15 @@ client.on(Events.MessageCreate, async (message: Message) => {
   }
 });
 
-// Keep the groups category alphabetical whenever a channel lands in it or is renamed there
+// Keep the groups category alphabetical whenever a channel lands in it, is renamed, or is dragged out of place.
+// The bot's own reordering fires these too, but the sort is a no-op once the order is right.
 client.on(Events.ChannelCreate, (channel) => {
   if (config.groupsCategoryId && channel.parentId === config.groupsCategoryId) scheduleGroupSort(channel.guild);
 });
 client.on(Events.ChannelUpdate, (before, after) => {
   if (after.isDMBased() || !config.groupsCategoryId || after.parentId !== config.groupsCategoryId) return;
-  if (before.isDMBased() || before.name !== after.name || before.parentId !== after.parentId) scheduleGroupSort(after.guild);
+  if (before.isDMBased() || before.name !== after.name || before.parentId !== after.parentId ||
+      ("rawPosition" in before && "rawPosition" in after && before.rawPosition !== after.rawPosition)) scheduleGroupSort(after.guild);
 });
 
 client.on(Events.GuildMemberRemove, (member) => {

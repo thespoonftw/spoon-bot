@@ -16,7 +16,7 @@ export function scheduleGroupSort(guild: Guild): void {
   timer = setTimeout(() => {
     timer = null;
     sortGroupChannels(guild).catch(e => console.error("Failed to sort group channels:", e));
-  }, 3000);
+  }, 1000);
 }
 
 export async function sortGroupChannels(guild: Guild): Promise<void> {
