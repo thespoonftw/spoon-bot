@@ -52,6 +52,8 @@ client.once(Events.ClientReady, async (readyClient) => {
 
   loadState();
   loadGroupState();
+  const sortGuild = readyClient.guilds.cache.get(config.guildId);
+  if (sortGuild) scheduleGroupSort(sortGuild);
   loadBirthdays();
   loadAlbums();
   scheduleBirthdayAnnouncements(readyClient);
@@ -140,9 +142,6 @@ if (eventStates.size > 0) {
       }
     } catch (e) { console.error("Failed to update header message:", e); }
   }
-
-  const sortGuild = readyClient.guilds.cache.get(config.guildId);
-  if (sortGuild) scheduleGroupSort(sortGuild);
 
   if (process.env.GROUPS_HEADER_MESSAGE_ID && config.groupsChannelId) {
     const headerContent = [
