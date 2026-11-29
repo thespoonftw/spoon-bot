@@ -31,6 +31,7 @@ import { hasPresenceIntent, startSnekTracking, countSnekMessage } from "./snekMe
 import { startSmartSearch } from "./smartSearch";
 import { startFaceScan } from "./faces";
 import { handleCustomiseInteractions, sweepIconRoles } from "./customise";
+import { scheduleGroupSort } from "./groupOrder";
 
 dotenv.config();
 
@@ -140,6 +141,9 @@ if (eventStates.size > 0) {
     } catch (e) { console.error("Failed to update header message:", e); }
   }
 
+  const sortGuild = readyClient.guilds.cache.get(config.guildId);
+  if (sortGuild) scheduleGroupSort(sortGuild);
+
   if (process.env.GROUPS_HEADER_MESSAGE_ID && config.groupsChannelId) {
     const headerContent = [
       "Welcome to **snek-groups**.",
@@ -211,6 +215,15 @@ client.on(Events.MessageCreate, async (message: Message) => {
       message.channel.send(woof + punct);
     }
   }
+});
+
+// Keep the groups category alphabetical whenever a channel lands in it or is renamed there
+client.on(Events.ChannelCreate, (channel) => {
+  if (config.groupsCategoryId && channel.parentId === config.groupsCategoryId) scheduleGroupSort(channel.guild);
+});
+client.on(Events.ChannelUpdate, (before, after) => {
+  if (after.isDMBased() || !config.groupsCategoryId || after.parentId !== config.groupsCategoryId) return;
+  if (before.isDMBased() || before.name !== after.name || before.parentId !== after.parentId) scheduleGroupSort(after.guild);
 });
 
 client.on(Events.GuildMemberRemove, (member) => {
