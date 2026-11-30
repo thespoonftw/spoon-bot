@@ -81,6 +81,11 @@ import StarRating from "./StarRating.vue";
 import TypeChip from "./TypeChip.vue";
 
 const PAGE = 30;
+// How many tabs fit, kept between visits: switching tab re-mounts this view, and starting from
+// "all of them" would show every tab for a moment before the extras fold under "More".
+let lastFit = Infinity;
+// Below this, the emoji tabs crowd each other, so the next one goes under "More" instead.
+const MIN_TAB_GAP = 14;
 const route = useRoute();
 const router = useRouter();
 const typeId = ref<number | null>(parseInt(route.query.type as string) || null);
@@ -98,7 +103,7 @@ const error = ref("");
 const filterTypes = computed(() => [...types.value].sort((a, b) => b.reviewCount - a.reviewCount));
 const activeType = computed(() => types.value.find(t => t.id === typeId.value) ?? null);
 // As many tabs as fit on one row; on narrow screens the rest go under "More".
-const fitCount = ref(Infinity);
+const fitCount = ref(lastFit);
 const shownTypes = computed(() => filterTypes.value.slice(0, fitCount.value));
 const moreTypes = computed(() => filterTypes.value.slice(shownTypes.value.length));
 const activeInMore = computed(() => moreTypes.value.some(t => t.id === typeId.value));
@@ -114,16 +119,16 @@ const rowEl = ref<HTMLElement | null>(null);
 function fitTabs() {
   const nav = navEl.value, measure = measureEl.value, row = rowEl.value;
   if (!nav || !measure || !row) return;
-  const gap = parseFloat(getComputedStyle(nav).columnGap) || 0;
+  const gap = Math.max(parseFloat(getComputedStyle(nav).columnGap) || 0, MIN_TAB_GAP);
   const widths = [...measure.children].map(c => (c as HTMLElement).offsetWidth);
   const more = widths.pop()!;
   const [all, ...tabs] = widths;
   const write = row.querySelector<HTMLElement>(".rv-filters-write")?.offsetWidth ?? 0;
   const room = row.clientWidth - (write ? write + (parseFloat(getComputedStyle(row).columnGap) || 0) : 0);
-  if (tabs.reduce((used, w) => used + gap + w, all) <= room) { fitCount.value = tabs.length; return; }
+  if (tabs.reduce((used, w) => used + gap + w, all) <= room) { fitCount.value = lastFit = tabs.length; return; }
   let used = all + gap + more, count = 0;
   while (count < tabs.length && used + gap + tabs[count] <= room) used += gap + tabs[count++];
-  fitCount.value = count;
+  fitCount.value = lastFit = count;
 }
 const resizeObserver = new ResizeObserver(() => fitTabs());
 watch(rowEl, (el, old) => { if (old) resizeObserver.unobserve(old); if (el) resizeObserver.observe(el); });
@@ -131,6 +136,21 @@ watch(navEl, (el) => { if (el) nextTick(fitTabs); });
 watch(filterTypes, () => nextTick(fitTabs));
 function closeMoreOnOutsideClick(e: MouseEvent) {
   if (moreOpen.value && !moreEl.value?.contains(e.target as Node)) moreOpen.value = false;
+}
+
+// Once the page is up, quietly fetch the first page of every other tab, so switching to one shows it
+// straight away instead of "Fetching the latest…" and then the list popping in.
+function preloadTabs() {
+  for (const id of [null, ...filterTypes.value.map(t => t.id)]) {
+    const key = `feed:${id ?? "all"}`;
+    if (id === typeId.value || getCached(key)) continue;
+    const params = new URLSearchParams({ limit: String(PAGE), offset: "0" });
+    if (id) params.set("typeId", String(id));
+    fetch(`/api/reviews?${params}`)
+      .then(res => res.ok ? res.json() : null)
+      .then(data => { if (data && !getCached(key)) setCached(key, { reviews: data.reviews, total: data.total }); })
+      .catch(() => {});
+  }
 }
 
 async function load(reset: boolean) {
@@ -162,5 +182,6 @@ onMounted(async () => {
   // Emoji can change width once the font loads.
   document.fonts?.ready.then(fitTabs);
   await Promise.all([cachedFeed ? null : load(true), fetchReviewTypes().then(t => { types.value = t; })]);
+  preloadTabs();
 });
 </script>
