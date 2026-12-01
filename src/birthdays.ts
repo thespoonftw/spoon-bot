@@ -207,12 +207,29 @@ function getUKTimeParts() {
   return { year: get("year"), month: get("month"), day: get("day"), hour: get("hour"), minute: get("minute") };
 }
 
+// This month and next month, in calendar order from the current month (so in
+// December the December birthdays come before the January ones).
 function getUpcomingBirthdays(currentMonth: number): BirthdayEntry[] {
-  return sortedBirthdays().filter(b => {
-    const bMonth = parseInt(b.date.split("/")[1]);
-    const diff = (bMonth - currentMonth + 12) % 12;
-    return diff <= 1; // this month or next month
-  });
+  const monthsAhead = (b: BirthdayEntry) => (parseInt(b.date.split("/")[1]) - currentMonth + 12) % 12;
+  return sortedBirthdays()
+    .filter(b => monthsAhead(b) <= 1)
+    .sort((a, b) => monthsAhead(a) - monthsAhead(b) || parseInt(a.date) - parseInt(b.date));
+}
+
+// Re-read everyone's current server display name (people rename themselves).
+// Anyone who can't be fetched (e.g. left the server) keeps their stored name.
+async function refreshDisplayNames(guild: Guild) {
+  let changed = false;
+  for (const b of birthdays) {
+    try {
+      const member = await guild.members.fetch({ user: b.userId, force: true });
+      if (member.displayName && member.displayName !== b.displayName) {
+        b.displayName = member.displayName;
+        changed = true;
+      }
+    } catch { /* keep existing name */ }
+  }
+  if (changed) persistBirthdays();
 }
 
 export function scheduleBirthdayAnnouncements(client: Client) {
@@ -243,6 +260,7 @@ export function scheduleBirthdayAnnouncements(client: Client) {
 
     // First of month: upcoming birthdays preview
     if (t.day === 1) {
+      await refreshDisplayNames(guild!).catch(e => console.error("Failed to refresh birthday names:", e));
       const upcoming = getUpcomingBirthdays(t.month);
       if (upcoming.length > 0) {
         const lines = upcoming.map(b => `- ${b.displayName}: ${formatShortDate(b.date)}`);
