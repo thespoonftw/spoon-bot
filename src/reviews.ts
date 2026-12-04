@@ -23,7 +23,7 @@ const NO_PROGRESS_TYPES = new Set(["film", "board game", "podcast", "album", "st
 // release; a drink or a meal isn't tied to one). Keep in sync with web/src/reviews/api.ts.
 const NO_YEAR_TYPES = new Set(["podcast", "stage show", "drink", "food"]);
 const MAX_BODY_BYTES = 200 * 1024;
-const SUMMARY_MAX = 250; // Keep in sync with the editor (web/src/reviews/ReviewEditor.vue).
+const SUMMARY_MAX = 300; // Keep in sync with the editor (web/src/reviews/ReviewEditor.vue).
 const getBaseUrl = () => process.env.ALBUM_BASE_URL ?? "http://localhost:3000";
 
 // Photos people upload as a review's cover. They sit with the album photos (so they're backed up

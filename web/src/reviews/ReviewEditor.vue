@@ -217,7 +217,7 @@ const creatorFieldLabel = computed(() => creatorLabel(selectedType.value?.name ?
 // "season" for series, "platform" for video games, "location" for drinks and food, null otherwise.
 const extra = computed(() => typeExtra(selectedType.value?.name ?? ""));
 // Keep in sync with SUMMARY_MAX in src/reviews.ts.
-const SUMMARY_MAX = 250;
+const SUMMARY_MAX = 300;
 const summaryLength = computed(() => (draft.summary ?? "").trim().length);
 
 // --- Cover: the matched page's image, unless an image link has been pasted in, which then sticks
