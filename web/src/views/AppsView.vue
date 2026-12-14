@@ -33,11 +33,10 @@
         <img class="apps-icon" :src="'/snexercise/icons/icon-192.png'" alt="" />
         <div class="apps-text">
           <h2>Snexercise</h2>
-          <p>The Android app also tracks runs, walks and rides on a map. On iPhone, open Snexercise and choose <strong>Get the app</strong> from its menu.</p>
+          <p>Log your exercise, and track runs, walks and rides on a map. Android.</p>
         </div>
         <div class="apps-actions">
-          <a :href="'/snexercise/snexercise.apk'" download="snexercise.apk" class="btn-primary">Android app</a>
-          <a href="/snexercise/" class="btn-secondary">Open</a>
+          <a :href="'/snexercise/snexercise.apk'" download="snexercise.apk" class="btn-primary">Download</a>
         </div>
       </li>
 
@@ -46,10 +45,11 @@
         <div class="apps-text">
           <h2>Chewsday</h2>
           <p v-if="canChewsday">To install it, open Chewsday and choose <strong>Get the app</strong> from the ⋮ menu.</p>
-          <p v-else>The shopping list. Gumsbolt &amp; Spoon only.</p>
+          <p v-else>The shopping list. Gumsbolt &amp; Spoon only for now.</p>
         </div>
-        <div v-if="canChewsday" class="apps-actions">
-          <a href="/chewsday" class="btn-secondary">Open</a>
+        <div class="apps-actions">
+          <a v-if="canChewsday" href="/chewsday" class="btn-primary">Get the app</a>
+          <button v-else type="button" class="btn-primary" disabled>Get the app</button>
         </div>
       </li>
 
@@ -86,11 +86,12 @@ const canChewsday = useCanChewsday();
 .apps-text p { color: #a6adc8; font-size: 0.9rem; line-height: 1.45; margin: 0; }
 .apps-text strong { color: #cdd6f4; }
 .apps-actions { flex: none; display: flex; flex-direction: column; gap: 8px; }
-.apps-actions a { text-decoration: none; text-align: center; white-space: nowrap; }
+.apps-actions a, .apps-actions button { text-decoration: none; text-align: center; white-space: nowrap; }
+.apps-actions button:disabled { opacity: 0.4; }
 @media (max-width: 560px) {
   .apps-item { flex-wrap: wrap; }
   .apps-text { flex-basis: calc(100% - 72px); }
   .apps-actions { flex-direction: row; width: 100%; }
-  .apps-actions a { flex: 1; }
+  .apps-actions a, .apps-actions button { flex: 1; }
 }
 </style>
