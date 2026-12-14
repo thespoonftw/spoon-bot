@@ -8,6 +8,7 @@
         <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
       </button>
       <div v-if="menuOpen" class="user-options-menu" role="menu">
+        <router-link v-if="isAdmin" to="/admin" role="menuitem" @click="menuOpen = false">Admin</router-link>
         <button type="button" role="menuitem" @click="logout">Log out</button>
       </div>
     </div>
@@ -15,9 +16,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from "vue";
+import { ref, computed, onMounted, onUnmounted } from "vue";
 import { useCurrentUser } from "../composables/useCurrentUser";
 const { currentUser, logout } = useCurrentUser();
+const isAdmin = computed(() => (currentUser.value?.level ?? 0) >= 2);
 
 // The ⋮ options menu. Closes on a tap elsewhere or Escape.
 const menuOpen = ref(false);

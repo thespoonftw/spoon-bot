@@ -1,38 +1,95 @@
 <template>
-  <div class="page">
-    <PageHeader back-to="/" title="Apps" />
-    <p class="apps-intro">Install these on your phone's home screen. They work on iPhone and Android and update themselves whenever the site does.</p>
-    <div class="apps-list">
-      <router-link v-for="app in apps" :key="app.to" :to="app.to" class="app-card">
-        <img :src="app.icon" class="app-card-icon" alt="" />
-        <div class="app-card-text">
-          <h2>{{ app.name }}</h2>
-          <p>{{ app.description }}</p>
-        </div>
-        <span class="app-card-get">Get</span>
-      </router-link>
+  <div class="page apps-page">
+    <div class="landing-header">
+      <PageHeader back-to="/" title="Apps" />
+      <UserBadge class="landing-user-info" />
     </div>
+
+    <!-- Snexercise, Chewsday and Counters are separate projects on the same site, so their icons are bound (:src) to keep Vite from looking for them in this build. -->
+    <ul class="apps-list">
+      <li class="apps-item">
+        <img class="apps-icon" src="/photos-app/icon-192.png" alt="" />
+        <div class="apps-text">
+          <h2>Photo Archives</h2>
+          <p>Browse the albums, search the photos, see them on a map, and upload your own.</p>
+        </div>
+        <div class="apps-actions">
+          <router-link to="/archives/app" class="btn-primary">Get the app</router-link>
+        </div>
+      </li>
+
+      <li class="apps-item">
+        <img class="apps-icon" src="/reviews-app/icon-192.png" alt="" />
+        <div class="apps-text">
+          <h2>Brunch Reviews</h2>
+          <p>Read and write reviews of everything we read, watch, play, eat and drink.</p>
+        </div>
+        <div class="apps-actions">
+          <router-link to="/reviews/app" class="btn-primary">Get the app</router-link>
+        </div>
+      </li>
+
+      <li class="apps-item">
+        <img class="apps-icon" :src="'/snexercise/icons/icon-192.png'" alt="" />
+        <div class="apps-text">
+          <h2>Snexercise</h2>
+          <p>The Android app also tracks runs, walks and rides on a map. On iPhone, open Snexercise and choose <strong>Get the app</strong> from its menu.</p>
+        </div>
+        <div class="apps-actions">
+          <a :href="'/snexercise/snexercise.apk'" download="snexercise.apk" class="btn-primary">Android app</a>
+          <a href="/snexercise/" class="btn-secondary">Open</a>
+        </div>
+      </li>
+
+      <li v-if="canChewsday" class="apps-item">
+        <img class="apps-icon" :src="'/chewsday/app/icon-192.png'" alt="" />
+        <div class="apps-text">
+          <h2>Chewsday</h2>
+          <p>To install it, open Chewsday and choose <strong>Get the app</strong> from the ⋮ menu.</p>
+        </div>
+        <div class="apps-actions">
+          <a href="/chewsday" class="btn-secondary">Open</a>
+        </div>
+      </li>
+
+      <li class="apps-item">
+        <div class="apps-icon apps-icon--counters" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="30" height="30"><path d="M8 26 16 5l8 21-8-6z" fill="currentColor"/></svg>
+        </div>
+        <div class="apps-text">
+          <h2>Spoon's Counters</h2>
+          <p>Counter-item suggestions for Deadlock, live from your match. Windows.</p>
+        </div>
+        <div class="apps-actions">
+          <a href="/counters" class="btn-primary">Download</a>
+        </div>
+      </li>
+    </ul>
   </div>
 </template>
 
 <script setup lang="ts">
 import PageHeader from "../components/PageHeader.vue";
-
-// Each app is a section of the site installed as a PWA; its "to" page explains how to install it.
-const apps = [
-  { name: "Brunch Reviews", description: "Read and write reviews of everything we read, watch, play, eat and drink.", icon: "/reviews-app/icon-192.png", to: "/reviews/app" },
-  { name: "Photo Archives", description: "Browse the albums, search the photos, see them on a map, and upload your own.", icon: "/photos-app/icon-192.png", to: "/archives/app" },
-];
+import UserBadge from "../components/UserBadge.vue";
+import { useCanChewsday } from "../utils/chewsday";
+const canChewsday = useCanChewsday();
 </script>
 
 <style scoped>
-.apps-intro { color: #a6adc8; margin: 0 0 20px; line-height: 1.5; }
-.apps-list { display: flex; flex-direction: column; gap: 12px; }
-.app-card { display: flex; align-items: center; gap: 16px; background: #313244; border-radius: 16px; padding: 16px 20px; text-decoration: none; color: inherit; transition: background 0.15s; }
-.app-card:hover { background: #45475a; }
-.app-card-icon { width: 64px; height: 64px; border-radius: 15px; flex-shrink: 0; }
-.app-card-text { flex: 1; min-width: 0; }
-.app-card-text h2 { color: #cba6f7; font-size: 1.2rem; margin: 0 0 4px; }
-.app-card-text p { color: #a6adc8; margin: 0; font-size: 0.9rem; line-height: 1.4; }
-.app-card-get { background: #cba6f7; color: #1e1e2e; font-weight: 700; border-radius: 999px; padding: 6px 16px; flex-shrink: 0; }
+.apps-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.apps-item { display: flex; align-items: center; gap: 16px; background: #313244; border-radius: 16px; padding: 16px 18px; }
+.apps-icon { flex: none; width: 56px; height: 56px; border-radius: 22%; object-fit: cover; }
+.apps-icon--counters { display: flex; align-items: center; justify-content: center; background: #1e1e2e; color: #f38ba8; }
+.apps-text { flex: 1; min-width: 0; }
+.apps-text h2 { color: #cba6f7; font-size: 1.15rem; margin-bottom: 4px; }
+.apps-text p { color: #a6adc8; font-size: 0.9rem; line-height: 1.45; margin: 0; }
+.apps-text strong { color: #cdd6f4; }
+.apps-actions { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.apps-actions a { text-decoration: none; text-align: center; white-space: nowrap; }
+@media (max-width: 560px) {
+  .apps-item { flex-wrap: wrap; }
+  .apps-text { flex-basis: calc(100% - 72px); }
+  .apps-actions { flex-direction: row; width: 100%; }
+  .apps-actions a { flex: 1; }
+}
 </style>

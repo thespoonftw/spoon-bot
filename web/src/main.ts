@@ -29,6 +29,7 @@ import ReviewsAppView from "./reviews/ReviewsAppView.vue";
 import PhotosView from "./views/PhotosView.vue";
 import PhotosAppView from "./views/PhotosAppView.vue";
 import AdminView from "./views/AdminView.vue";
+import AppsView from "./views/AppsView.vue";
 import EventFormView from "./views/EventFormView.vue";
 import CalendarView from "./views/CalendarView.vue";
 import { appForPath, syncAppHead, registerServiceWorker, listenForInstallPrompt, APPS } from "./utils/pwa";
@@ -62,6 +63,7 @@ const router = createRouter({
     { path: "/location/:token", component: LocationShareView, meta: { public: true } },
     { path: "/", component: LandingView },
     { path: "/admin", component: AdminView },
+    { path: "/apps", component: AppsView },
     { path: "/calendar", component: CalendarView },
     { path: "/events/new", component: EventFormView },
     { path: "/events/:channelId/edit", component: EventFormView },
