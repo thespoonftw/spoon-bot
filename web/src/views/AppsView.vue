@@ -41,13 +41,14 @@
         </div>
       </li>
 
-      <li v-if="canChewsday" class="apps-item">
+      <li class="apps-item">
         <img class="apps-icon" :src="'/chewsday/app/icon-192.png'" alt="" />
         <div class="apps-text">
           <h2>Chewsday</h2>
-          <p>To install it, open Chewsday and choose <strong>Get the app</strong> from the ⋮ menu.</p>
+          <p v-if="canChewsday">To install it, open Chewsday and choose <strong>Get the app</strong> from the ⋮ menu.</p>
+          <p v-else>The shopping list. Gumsbolt &amp; Spoon only.</p>
         </div>
-        <div class="apps-actions">
+        <div v-if="canChewsday" class="apps-actions">
           <a href="/chewsday" class="btn-secondary">Open</a>
         </div>
       </li>
