@@ -1,6 +1,7 @@
 import http from "http";
 import fs from "fs";
 import path from "path";
+import os from "os";
 import crypto from "crypto";
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const sharp = require("sharp") as (input: string) => { rotate(): { toFile(p: string): Promise<void> }; resize(w: number, h: number, opts?: object): { toFile(p: string): Promise<void> }; metadata(): Promise<{ width?: number; height?: number }> };
@@ -153,6 +154,15 @@ export function startWebServer(): void {
     }
 
     if (handleCountersRoutes(req, res)) return;
+
+    // The Todo widget's Android app (Desktop\TodoWidget), built on this server into ~/todo-widget/todo.apk
+    if (url === "/todo/todo.apk" && (method === "GET" || method === "HEAD")) {
+      const apk = path.join(os.homedir(), "todo-widget", "todo.apk");
+      if (!fs.existsSync(apk)) { res.writeHead(404); res.end("Not built yet"); return; }
+      res.setHeader("Content-Disposition", 'attachment; filename="todo.apk"');
+      serveFile(apk, "application/vnd.android.package-archive", res);
+      return;
+    }
     if (handleCalendarRoutes(req, res)) return;
     if (handleEventRoutes(req, res)) return;
     if (handleEventEditRoutes(req, res)) return;

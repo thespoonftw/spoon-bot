@@ -54,6 +54,19 @@
       </li>
 
       <li class="apps-item">
+        <div class="apps-icon apps-icon--todo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="30" height="30"><path d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="#fff"/><path d="M10 16.4l-4.2-4.2 1.4-1.4 2.8 2.8 6.8-6.8 1.4 1.4z" fill="#3f51b5"/></svg>
+        </div>
+        <div class="apps-text">
+          <h2>Todo</h2>
+          <p>A to-do list widget for your Home Screen. Tick things off and they're gone by morning. Android.</p>
+        </div>
+        <div class="apps-actions">
+          <a :href="'/todo/todo.apk'" download="todo.apk" class="btn-primary">Download</a>
+        </div>
+      </li>
+
+      <li class="apps-item">
         <div class="apps-icon apps-icon--counters" aria-hidden="true">
           <svg viewBox="0 0 32 32" width="30" height="30"><path d="M8 26 16 5l8 21-8-6z" fill="currentColor"/></svg>
         </div>
@@ -80,6 +93,7 @@ const canChewsday = useCanChewsday();
 .apps-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
 .apps-item { display: flex; align-items: center; gap: 16px; background: #313244; border-radius: 16px; padding: 16px 18px; }
 .apps-icon { flex: none; width: 56px; height: 56px; border-radius: 22%; object-fit: cover; }
+.apps-icon--todo { display: flex; align-items: center; justify-content: center; background: #3f51b5; }
 .apps-icon--counters { display: flex; align-items: center; justify-content: center; background: #1e1e2e; color: #f38ba8; }
 .apps-text { flex: 1; min-width: 0; }
 .apps-text h2 { color: #cba6f7; font-size: 1.15rem; margin-bottom: 4px; }
