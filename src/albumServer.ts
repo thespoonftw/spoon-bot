@@ -163,6 +163,14 @@ export function startWebServer(): void {
       serveFile(apk, "application/vnd.android.package-archive", res);
       return;
     }
+    // The newest build's number, which the app checks every few hours to update itself
+    if (url === "/todo/version.json" && (method === "GET" || method === "HEAD")) {
+      const versionFile = path.join(os.homedir(), "todo-widget", "version.json");
+      if (!fs.existsSync(versionFile)) { res.writeHead(404); res.end("Not built yet"); return; }
+      res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+      res.end(fs.readFileSync(versionFile));
+      return;
+    }
     if (handleCalendarRoutes(req, res)) return;
     if (handleEventRoutes(req, res)) return;
     if (handleEventEditRoutes(req, res)) return;
