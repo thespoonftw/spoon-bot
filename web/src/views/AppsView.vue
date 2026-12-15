@@ -67,6 +67,19 @@
       </li>
 
       <li class="apps-item">
+        <div class="apps-icon apps-icon--allowance" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="30" height="30"><path d="M6 3h12v2h-1.5c0 4.5-2.6 6-4.3 7 1.7 1 4.3 2.5 4.3 7H18v2H6v-2h1.5c0-4.5 2.6-6 4.3-7-1.7-1-4.3-2.5-4.3-7H6z" fill="#fff"/></svg>
+        </div>
+        <div class="apps-text">
+          <h2>Allowance</h2>
+          <p>One shared time limit for the apps you pick, like 10 minutes a day across Facebook, Instagram and YouTube. Android.</p>
+        </div>
+        <div class="apps-actions">
+          <a :href="'/allowance/allowance.apk'" download="allowance.apk" class="btn-primary">Download</a>
+        </div>
+      </li>
+
+      <li class="apps-item">
         <div class="apps-icon apps-icon--counters" aria-hidden="true">
           <svg viewBox="0 0 32 32" width="30" height="30"><path d="M8 26 16 5l8 21-8-6z" fill="currentColor"/></svg>
         </div>
@@ -94,6 +107,7 @@ const canChewsday = useCanChewsday();
 .apps-item { display: flex; align-items: center; gap: 16px; background: #313244; border-radius: 16px; padding: 16px 18px; }
 .apps-icon { flex: none; width: 56px; height: 56px; border-radius: 22%; object-fit: cover; }
 .apps-icon--todo { display: flex; align-items: center; justify-content: center; background: #3f51b5; }
+.apps-icon--allowance { display: flex; align-items: center; justify-content: center; background: #00897b; }
 .apps-icon--counters { display: flex; align-items: center; justify-content: center; background: #1e1e2e; color: #f38ba8; }
 .apps-text { flex: 1; min-width: 0; }
 .apps-text h2 { color: #cba6f7; font-size: 1.15rem; margin-bottom: 4px; }

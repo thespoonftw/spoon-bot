@@ -171,6 +171,21 @@ export function startWebServer(): void {
       res.end(fs.readFileSync(versionFile));
       return;
     }
+    // Allowance, the Android app-time limiter (Desktop\Allowance), built on this server into ~/allowance
+    if (url === "/allowance/allowance.apk" && (method === "GET" || method === "HEAD")) {
+      const apk = path.join(os.homedir(), "allowance", "allowance.apk");
+      if (!fs.existsSync(apk)) { res.writeHead(404); res.end("Not built yet"); return; }
+      res.setHeader("Content-Disposition", 'attachment; filename="allowance.apk"');
+      serveFile(apk, "application/vnd.android.package-archive", res);
+      return;
+    }
+    if (url === "/allowance/version.json" && (method === "GET" || method === "HEAD")) {
+      const versionFile = path.join(os.homedir(), "allowance", "version.json");
+      if (!fs.existsSync(versionFile)) { res.writeHead(404); res.end("Not built yet"); return; }
+      res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+      res.end(fs.readFileSync(versionFile));
+      return;
+    }
     if (handleCalendarRoutes(req, res)) return;
     if (handleEventRoutes(req, res)) return;
     if (handleEventEditRoutes(req, res)) return;
